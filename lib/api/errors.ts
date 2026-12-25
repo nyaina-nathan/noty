@@ -6,6 +6,7 @@ export const ERROR_CODES = [
   "NOT_FOUND",
   "CONFLICT",
   "RATE_LIMITED",
+  "AI_UNAVAILABLE",
   "INTERNAL_ERROR",
 ] as const;
 
@@ -32,6 +33,7 @@ const STATUS_BY_CODE: Record<ErrorCode, number> = {
   NOT_FOUND: 404,
   CONFLICT: 409,
   RATE_LIMITED: 429,
+  AI_UNAVAILABLE: 503,
   INTERNAL_ERROR: 500,
 };
 

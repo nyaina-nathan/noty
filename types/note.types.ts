@@ -32,6 +32,18 @@ export interface NoteDetail extends Note {
   content: NoteDocument;
 }
 
+export const NOTE_AI_MODES = ["structure", "reword", "complete"] as const;
+
+export type NoteAiMode = (typeof NOTE_AI_MODES)[number];
+
+export interface RegenerateNoteInput {
+  mode: NoteAiMode;
+}
+
+export interface RegeneratedNoteContent {
+  content: NoteDocument;
+}
+
 export interface CreateNoteInput {
   title: string;
   description: string | null;

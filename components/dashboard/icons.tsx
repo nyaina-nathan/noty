@@ -235,3 +235,21 @@ export function EraserIcon(props: IconProps) {
     </svg>
   );
 }
+
+export function SparklesIcon(props: IconProps) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.7"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+      {...props}
+    >
+      <path d="m12 3 1.6 4.9a4 4 0 0 0 2.5 2.5L21 12l-4.9 1.6a4 4 0 0 0-2.5 2.5L12 21l-1.6-4.9a4 4 0 0 0-2.5-2.5L3 12l4.9-1.6a4 4 0 0 0 2.5-2.5L12 3Z" />
+      <path d="m5 3 .5 1.5L7 5l-1.5.5L5 7l-.5-1.5L3 5l1.5-.5L5 3Z" />
+    </svg>
+  );
+}

@@ -58,6 +58,8 @@ Noty helps you keep notes organized. Write rich-text notes, group them into proj
    | -------------- | ------------------------------------------------------------ |
    | `DATABASE_URL` | PostgreSQL connection string, e.g. `postgresql://user:password@localhost:5432/noty` |
    | `JWT_SECRET`   | Secret used to sign access tokens                            |
+   | `OPENROUTER_API_KEY` | OpenRouter key used by AI note regeneration            |
+   | `OPENROUTER_MODEL`   | OpenRouter model that supports strict JSON-schema output |
 
 3. Sync the database schema and generate the Prisma client:
 
@@ -78,6 +80,23 @@ Noty helps you keep notes organized. Write rich-text notes, group them into proj
 
 > [!WARNING]
 > Use a long, random value for `JWT_SECRET` in any environment that is reachable from the internet. Anyone who knows the secret can forge sessions.
+
+## AI note regeneration
+
+Notes have a **Regenerate with AI** action with three modes: **Simple
+structure** reorganizes without rewriting, **Reword** improves sentences while
+preserving meaning, and **Complete sentences** expands shorthand and fragments
+into full sentences using connections implied by the note. The model returns a
+constrained semantic format that the server converts into the editor's
+supported formatting; it cannot choose arbitrary fonts, colors, or HTML. The
+result is shown for review alongside the original and is only saved after you
+accept it.
+
+AI regeneration requires `OPENROUTER_API_KEY` and `OPENROUTER_MODEL`. Choose a
+model that supports strict structured output. The feature sends saved note text
+to OpenRouter with data collection set to `deny`; requests are not retried
+automatically. Accounts should still set a spending limit in OpenRouter because
+Noty does not impose a per-user generation quota.
 
 ## Scripts
 
@@ -118,4 +137,4 @@ The full specification is in [`docs/api/openapi.yaml`](docs/api/openapi.yaml). Y
 
 Noty is deployed on Vercel at [noty-delta.vercel.app](https://noty-delta.vercel.app).
 
-To deploy your own copy, import the repository into Vercel and set `DATABASE_URL` and `JWT_SECRET` as environment variables. Run the schema sync against your production database before the first deploy.
+To deploy your own copy, import the repository into Vercel and set `DATABASE_URL`, `JWT_SECRET`, `OPENROUTER_API_KEY`, and `OPENROUTER_MODEL` as environment variables. Run the schema sync against your production database before the first deploy.

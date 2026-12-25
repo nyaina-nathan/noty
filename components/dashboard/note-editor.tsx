@@ -8,13 +8,29 @@ import StarterKit from "@tiptap/starter-kit";
 import { FontSize, TextStyle } from "@tiptap/extension-text-style";
 import { requestJson } from "@/lib/api/client";
 import { noteDocumentsEqual } from "@/lib/note-content";
-import type { NoteDetail, NoteDocument } from "@/types/note.types";
+import type {
+  NoteAiMode,
+  NoteDetail,
+  NoteDocument,
+  RegeneratedNoteContent,
+} from "@/types/note.types";
+import { AiModeDialog } from "./ai-mode-dialog";
+import { AiNotePreviewDialog } from "./ai-note-preview-dialog";
 import { describeFailure } from "./hooks";
+import { SparklesIcon } from "./icons";
 import { NoteEditorToolbar } from "./note-editor-toolbar";
+import { ErrorBanner } from "./ui";
 
 const AUTOSAVE_DELAY = 800;
 
 type SaveStatus = "idle" | "saving" | "dirty" | "saved" | "error";
+
+type AiProposal = {
+  content: NoteDocument;
+  originalContent: NoteDocument;
+  mode: NoteAiMode;
+  changedWhileGenerating: boolean;
+};
 
 type NoteEditorProps = {
   note: NoteDetail;
@@ -26,13 +42,19 @@ export function NoteEditor({ note, onSaved }: NoteEditorProps) {
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
   const [revision, setRevision] = useState(0);
+  const [aiBusy, setAiBusy] = useState(false);
+  const [aiError, setAiError] = useState<string | null>(null);
+  const [aiProposal, setAiProposal] = useState<AiProposal | null>(null);
+  const [aiModeOpen, setAiModeOpen] = useState(false);
 
   const draftRef = useRef<NoteDocument>(note.content);
   const savedRef = useRef<NoteDocument>(note.content);
   const inFlightRef = useRef(false);
   const queuedRef = useRef(false);
+  const waitersRef = useRef<Array<(succeeded: boolean) => void>>([]);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dirtyRef = useRef(false);
+  const aiBusyRef = useRef(false);
   const onSavedRef = useRef(onSaved);
 
   useEffect(() => {
@@ -77,63 +99,86 @@ export function NoteEditor({ note, onSaved }: NoteEditorProps) {
     },
   });
 
+  /**
+   * Saves the latest draft, one request at a time. Concurrent callers join the
+   * queue and resolve only after all edits present when they called have been
+   * written, so a caller that waits for this can safely act on `savedRef`.
+   */
   const saveNow = useCallback(
-    async (options?: { keepalive?: boolean }) => {
+    async (options?: { keepalive?: boolean }): Promise<boolean> => {
       if (inFlightRef.current) {
         queuedRef.current = true;
-        return;
-      }
-
-      const content = draftRef.current;
-
-      if (noteDocumentsEqual(content, savedRef.current)) {
-        setStatus("saved");
-        updateDirty(false);
-        return;
+        return new Promise<boolean>((resolve) => {
+          waitersRef.current.push(resolve);
+        });
       }
 
       inFlightRef.current = true;
-      queuedRef.current = false;
-      setStatus("saving");
-      setSaveError(null);
+      let succeeded = true;
 
-      const result = await requestJson<NoteDetail>(`/api/notes/${note.id}`, {
-        method: "PATCH",
-        body: { content },
-        keepalive: options?.keepalive,
-      });
+      try {
+        while (true) {
+          const content = draftRef.current;
 
-      inFlightRef.current = false;
+          if (noteDocumentsEqual(content, savedRef.current)) {
+            setStatus("saved");
+            updateDirty(false);
+            break;
+          }
 
-      if (!result.ok) {
-        if (result.status === 401) {
-          router.replace("/login");
+          queuedRef.current = false;
+          setStatus("saving");
+          setSaveError(null);
+
+          const result = await requestJson<NoteDetail>(`/api/notes/${note.id}`, {
+            method: "PATCH",
+            body: { content },
+            keepalive: options?.keepalive,
+          });
+
+          if (!result.ok) {
+            if (result.status === 401) {
+              router.replace("/login");
+            }
+
+            setStatus("error");
+            setSaveError(describeFailure(result));
+            updateDirty(true);
+            succeeded = false;
+            break;
+          }
+
+          savedRef.current = result.data.content;
+          onSavedRef.current(result.data);
+
+          if (noteDocumentsEqual(draftRef.current, savedRef.current)) {
+            setStatus("saved");
+            updateDirty(false);
+            queuedRef.current = false;
+            break;
+          }
+
+          if (queuedRef.current || waitersRef.current.length > 0) {
+            continue;
+          }
+
+          setStatus("dirty");
+          updateDirty(true);
+          break;
         }
-
-        setStatus("error");
-        setSaveError(describeFailure(result));
-        updateDirty(true);
-        return;
-      }
-
-      savedRef.current = result.data.content;
-      onSavedRef.current(result.data);
-
-      if (noteDocumentsEqual(draftRef.current, result.data.content)) {
-        setStatus("saved");
-        updateDirty(false);
+      } finally {
+        inFlightRef.current = false;
         queuedRef.current = false;
-        return;
+
+        const waiters = waitersRef.current;
+        waitersRef.current = [];
+
+        for (const resolve of waiters) {
+          resolve(succeeded);
+        }
       }
 
-      setStatus("dirty");
-      updateDirty(true);
-      queuedRef.current = true;
-
-      if (queuedRef.current) {
-        queuedRef.current = false;
-        setRevision((current) => current + 1);
-      }
+      return succeeded;
     },
     [note.id, router, updateDirty],
   );
@@ -208,6 +253,67 @@ export function NoteEditor({ note, onSaved }: NoteEditorProps) {
     };
   }, [saveNow]);
 
+  const handleAiRegenerate = useCallback(
+    async (mode: NoteAiMode) => {
+      if (aiBusyRef.current) {
+        return;
+      }
+
+      aiBusyRef.current = true;
+      setAiBusy(true);
+      setAiError(null);
+
+      try {
+        const saved = await saveNow();
+
+        if (!saved) {
+          setAiError(
+            "Save your latest changes before regenerating this note with AI.",
+          );
+          return;
+        }
+
+        // The endpoint reads the saved note. Keep that exact version so we can
+        // show the source alongside the proposal and detect edits made while
+        // the request was in flight.
+        const base = savedRef.current;
+        const result = await requestJson<RegeneratedNoteContent>(
+          `/api/notes/${note.id}/ai-regenerate`,
+          { method: "POST", body: { mode } },
+        );
+
+        if (!result.ok) {
+          if (result.status === 401) {
+            router.replace("/login");
+          }
+
+          setAiError(result.details[0]?.message ?? describeFailure(result));
+          return;
+        }
+
+        setAiProposal({
+          content: result.data.content,
+          originalContent: base,
+          mode,
+          changedWhileGenerating: !noteDocumentsEqual(draftRef.current, base),
+        });
+      } finally {
+        aiBusyRef.current = false;
+        setAiBusy(false);
+      }
+    },
+    [note.id, router, saveNow],
+  );
+
+  function handleAcceptProposal() {
+    if (!aiProposal || !editor) {
+      return;
+    }
+
+    editor.commands.setContent(aiProposal.content, { emitUpdate: true });
+    setAiProposal(null);
+  }
+
   return (
     <div>
       <div className="overflow-hidden rounded-xl border border-line bg-surface">
@@ -220,6 +326,8 @@ export function NoteEditor({ note, onSaved }: NoteEditorProps) {
             <div className="min-h-[18rem]" aria-hidden="true" />
           )}
         </div>
+
+        {aiError ? <ErrorBanner message={aiError} className="mx-4 mb-3" /> : null}
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line bg-mist/40 px-4 py-2">
           <p
@@ -245,7 +353,7 @@ export function NoteEditor({ note, onSaved }: NoteEditorProps) {
                   : "Saved"}
           </p>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {saveError ? (
               <p className="text-[11px] text-danger-strong" role="alert">
                 {saveError}
@@ -260,14 +368,46 @@ export function NoteEditor({ note, onSaved }: NoteEditorProps) {
               >
                 Retry
               </button>
-            ) : (
-              <p className="hidden font-mono text-[10px] text-muted/70 sm:block">
-                Ctrl/⌘S to save
-              </p>
-            )}
+            ) : null}
+
+            <button
+              type="button"
+              onClick={() => setAiModeOpen(true)}
+              disabled={aiBusy}
+              title="Sends this note's saved text to OpenRouter"
+              className="inline-flex min-h-8 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-[11px] font-medium text-ink transition-colors hover:bg-mist disabled:cursor-wait disabled:opacity-60"
+            >
+              <SparklesIcon className="h-3.5 w-3.5 text-primary-strong" />
+              {aiBusy ? "Structuring…" : "Regenerate with AI"}
+            </button>
+
+            <p className="hidden font-mono text-[10px] text-muted/70 sm:block">
+              Ctrl/⌘S to save
+            </p>
           </div>
         </div>
       </div>
+
+      {aiModeOpen ? (
+        <AiModeDialog
+          onClose={() => setAiModeOpen(false)}
+          onGenerate={(mode) => {
+            setAiModeOpen(false);
+            void handleAiRegenerate(mode);
+          }}
+        />
+      ) : null}
+
+      {aiProposal ? (
+        <AiNotePreviewDialog
+          content={aiProposal.content}
+          originalContent={aiProposal.originalContent}
+          mode={aiProposal.mode}
+          changedWhileGenerating={aiProposal.changedWhileGenerating}
+          onClose={() => setAiProposal(null)}
+          onAccept={handleAcceptProposal}
+        />
+      ) : null}
     </div>
   );
 }

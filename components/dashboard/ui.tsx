@@ -32,6 +32,8 @@ type ModalProps = {
   description?: string;
   onClose: () => void;
   children: ReactNode;
+  /** Tailwind max-width class for the dialog panel. */
+  panelClassName?: string;
 };
 
 const FOCUSABLE_SELECTOR = [
@@ -44,7 +46,13 @@ const FOCUSABLE_SELECTOR = [
 ].join(",");
 
 /** Accessible modal dialog with Escape handling, focus trapping, and focus restore. */
-export function Modal({ title, description, onClose, children }: ModalProps) {
+export function Modal({
+  title,
+  description,
+  onClose,
+  children,
+  panelClassName = "max-w-lg",
+}: ModalProps) {
   const panelRef = useRef<HTMLDivElement>(null);
   const onCloseRef = useRef(onClose);
   const titleId = useId();
@@ -125,7 +133,7 @@ export function Modal({ title, description, onClose, children }: ModalProps) {
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={description ? descriptionId : undefined}
-        className="w-full max-w-lg rounded-2xl border border-line bg-surface shadow-[0_30px_70px_-30px_rgba(17,24,39,0.45)]"
+        className={`w-full ${panelClassName} rounded-2xl border border-line bg-surface shadow-[0_30px_70px_-30px_rgba(17,24,39,0.45)]`}
       >
         <div className="flex items-start justify-between gap-4 border-b border-line px-5 py-4">
           <div>

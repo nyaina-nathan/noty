@@ -601,6 +601,72 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '404':
           $ref: '#/components/responses/NotFound'
+  /notes/{noteId}/ai-regenerate:
+    post:
+      tags: [Notes]
+      operationId: regenerateNoteWithAi
+      summary: Generate a structured rewrite of a note
+      description: |
+        Sends the saved note text to OpenRouter and returns a proposed version
+        in the selected mode:
+
+        - `structure` keeps the author's wording and only improves headings,
+          paragraphs, lists, and light punctuation.
+        - `reword` rewrites sentences for clarity and flow while preserving
+          meaning.
+        - `complete` expands fragments, shorthand, and symbols into complete
+          sentences, inferring connections strongly implied by the note. This
+          mode can make interpretation mistakes and must be reviewed against
+          the original.
+
+        The note is not modified; save the returned content with
+        `PATCH /notes/{noteId}`. The note title and description are unchanged,
+        and the generated content starts at heading level 2.
+
+        AI output can omit or alter details. Clients should show it for review
+        before replacing the note, and should display the original alongside
+        the proposal for `complete`. Note text is sent to a third-party AI
+        provider. The endpoint requires `OPENROUTER_API_KEY` and
+        `OPENROUTER_MODEL`, allows notes up to 20,000 characters, has a
+        45-second provider timeout, and does not retry failed generations.
+        Notes without visible text are rejected.
+
+        This is an authenticated, cost-bearing request. Callers should avoid
+        automatic retries; repeated generation is not rate-limited by Noty.
+      parameters:
+        - $ref: '#/components/parameters/NoteIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RegenerateNoteRequest'
+      responses:
+        '200':
+          description: A proposed structured version of the note, not yet saved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NoteRegeneration'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: The mode is invalid, or the note is empty or too long.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid input
+                  details:
+                    - field: content
+                      message: Write something in the note before regenerating it
+        '503':
+          $ref: '#/components/responses/AiUnavailable'
 components:
   securitySchemes:
     cookieAuth:
@@ -727,6 +793,18 @@ components:
               details:
                 - field: title
                   message: Title is required
+    AiUnavailable:
+      description: |
+        AI generation is not configured, the provider request failed, or the
+        generated output was unusable. The note was not changed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/Error'
+          example:
+            error:
+              code: AI_UNAVAILABLE
+              message: AI regeneration is temporarily unavailable. Please try again later.
     TooManyRequests:
       description: Too many authentication attempts.
       headers:
@@ -830,6 +908,22 @@ components:
           properties:
             content:
               $ref: '#/components/schemas/NoteDocument'
+    RegenerateNoteRequest:
+      type: object
+      required: [mode]
+      additionalProperties: false
+      properties:
+        mode:
+          type: string
+          enum: [structure, reword, complete]
+          description: How much the AI may change the note.
+    NoteRegeneration:
+      type: object
+      required: [content]
+      additionalProperties: false
+      properties:
+        content:
+          $ref: '#/components/schemas/NoteDocument'
     NoteDocument:
       type: object
       required: [type, content]
@@ -973,6 +1067,7 @@ components:
                 - NOT_FOUND
                 - CONFLICT
                 - RATE_LIMITED
+                - AI_UNAVAILABLE
                 - INTERNAL_ERROR
             message:
               type: string
