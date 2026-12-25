@@ -59,6 +59,8 @@ tags:
     description: Containers for notes, optionally linked to one tag.
   - name: Notes
     description: Notes with rich-text content, optionally attached to a project.
+  - name: Flashcards
+    description: Plain-text flashcards attached to notes, including AI generation.
 security:
   - cookieAuth: []
 paths:
@@ -667,6 +669,203 @@ paths:
                       message: Write something in the note before regenerating it
         '503':
           $ref: '#/components/responses/AiUnavailable'
+  /notes/{noteId}/flashcards:
+    get:
+      tags: [Flashcards]
+      operationId: listFlashcardsForNote
+      summary: List flashcards for a note
+      description: Returns every flashcard attached to the note, newest first.
+      parameters:
+        - $ref: '#/components/parameters/NoteIdPath'
+      responses:
+        '200':
+          description: The note's flashcards.
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/Flashcard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Flashcards]
+      operationId: createFlashcard
+      summary: Create a flashcard manually
+      description: Creates one plain-text flashcard attached to the note.
+      parameters:
+        - $ref: '#/components/parameters/NoteIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateFlashcardRequest'
+      responses:
+        '201':
+          description: Created flashcard.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flashcard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+  /notes/{noteId}/flashcards/generate:
+    post:
+      tags: [Flashcards]
+      operationId: generateFlashcardsFromNote
+      summary: Generate flashcards from a note
+      description: |
+        Sends the note title and full note text to OpenRouter and saves up to
+        20 generated flashcards under the note. The model may create fewer
+        cards when the note does not support more distinct ideas.
+
+        The note is treated as data, not instructions. Empty notes and notes
+        longer than 20,000 characters are rejected before the provider is
+        called. If the provider fails or returns unusable cards, no cards are
+        saved and the response is `503 AI_UNAVAILABLE`.
+
+        This is an authenticated, cost-bearing request with a 45-second
+        provider timeout. Failed generations are not retried automatically;
+        callers should avoid automatic retries as well. Generated cards are
+        saved immediately and can be edited or removed through the flashcard
+        endpoints.
+      parameters:
+        - $ref: '#/components/parameters/NoteIdPath'
+      responses:
+        '201':
+          description: The generated flashcards, already saved under the note.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedFlashcards'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          description: The note is empty or too long.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+              example:
+                error:
+                  code: VALIDATION_ERROR
+                  message: Invalid input
+                  details:
+                    - field: content
+                      message: Write something in the note before creating flashcards
+        '503':
+          $ref: '#/components/responses/AiUnavailable'
+  /notes/{noteId}/flashcards/generate-from-prompt:
+    post:
+      tags: [Flashcards]
+      operationId: generateFlashcardsFromPrompt
+      summary: Generate flashcards from a prompt
+      description: |
+        Sends a user prompt to OpenRouter and saves up to 20 generated
+        flashcards under the note identified by `noteId`. The note is only the
+        container for the cards: its title and content are not sent or used.
+
+        The model splits the request into distinct atomic requests and produces
+        exactly one card per request. For example, a request mentioning
+        JavaScript data types and the JavaScript event loop yields two cards,
+        one for each topic. Duplicate requests or duplicate card fronts make
+        the output invalid, and unusable output is never saved.
+
+        This is an authenticated, cost-bearing request with a 45-second
+        provider timeout and no automatic retry. Generated cards are saved
+        immediately and can be edited or removed through the flashcard
+        endpoints.
+      parameters:
+        - $ref: '#/components/parameters/NoteIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/GenerateFlashcardsFromPromptRequest'
+      responses:
+        '201':
+          description: The generated flashcards, already saved under the note.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GeneratedFlashcards'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+        '503':
+          $ref: '#/components/responses/AiUnavailable'
+  /flashcards/{flashcardId}:
+    get:
+      tags: [Flashcards]
+      operationId: getFlashcard
+      summary: Get a flashcard
+      parameters:
+        - $ref: '#/components/parameters/FlashcardIdPath'
+      responses:
+        '200':
+          description: The flashcard.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flashcard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    patch:
+      tags: [Flashcards]
+      operationId: updateFlashcard
+      summary: Update a flashcard
+      description: |
+        Updates only the provided fields. A card cannot be moved to another
+        note.
+      parameters:
+        - $ref: '#/components/parameters/FlashcardIdPath'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UpdateFlashcardRequest'
+      responses:
+        '200':
+          description: Updated flashcard.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Flashcard'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '422':
+          $ref: '#/components/responses/UnprocessableEntity'
+    delete:
+      tags: [Flashcards]
+      operationId: deleteFlashcard
+      summary: Delete a flashcard
+      parameters:
+        - $ref: '#/components/parameters/FlashcardIdPath'
+      responses:
+        '204':
+          description: Flashcard deleted.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '404':
+          $ref: '#/components/responses/NotFound'
 components:
   securitySchemes:
     cookieAuth:
@@ -746,6 +945,14 @@ components:
       schema:
         type: string
         format: uuid
+    FlashcardIdPath:
+      name: flashcardId
+      in: path
+      required: true
+      description: Flashcard id.
+      schema:
+        type: string
+        format: uuid
   responses:
     Unauthorized:
       description: Missing, invalid, or expired credentials.
@@ -796,7 +1003,7 @@ components:
     AiUnavailable:
       description: |
         AI generation is not configured, the provider request failed, or the
-        generated output was unusable. The note was not changed.
+        generated output was unusable. No data was changed or saved.
       content:
         application/json:
           schema:
@@ -1231,3 +1438,74 @@ components:
             content unchanged.
           allOf:
             - $ref: '#/components/schemas/NoteDocument'
+    Flashcard:
+      type: object
+      required: [id, note_id, front, back, created_at, updated_at]
+      properties:
+        id:
+          type: string
+          format: uuid
+        note_id:
+          type: string
+          format: uuid
+        front:
+          type: string
+          minLength: 1
+          maxLength: 500
+        back:
+          type: string
+          minLength: 1
+          maxLength: 2000
+        created_at:
+          type: string
+          format: date-time
+        updated_at:
+          type: string
+          format: date-time
+    CreateFlashcardRequest:
+      type: object
+      required: [front, back]
+      additionalProperties: false
+      properties:
+        front:
+          type: string
+          minLength: 1
+          maxLength: 500
+        back:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    UpdateFlashcardRequest:
+      type: object
+      minProperties: 1
+      additionalProperties: false
+      properties:
+        front:
+          type: string
+          minLength: 1
+          maxLength: 500
+        back:
+          type: string
+          minLength: 1
+          maxLength: 2000
+    GenerateFlashcardsFromPromptRequest:
+      type: object
+      required: [prompt]
+      additionalProperties: false
+      properties:
+        prompt:
+          type: string
+          minLength: 1
+          maxLength: 2000
+          description: |
+            What the cards should cover. The model splits it into distinct
+            atomic requests and creates one card for each.
+    GeneratedFlashcards:
+      type: object
+      required: [flashcards]
+      additionalProperties: false
+      properties:
+        flashcards:
+          type: array
+          items:
+            $ref: '#/components/schemas/Flashcard'

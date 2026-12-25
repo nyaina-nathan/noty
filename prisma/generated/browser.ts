@@ -52,3 +52,8 @@ export type refresh_tokens = Prisma.refresh_tokensModel
  * 
  */
 export type quizzes = Prisma.quizzesModel
+/**
+ * Model flashcards
+ * 
+ */
+export type flashcards = Prisma.flashcardsModel
