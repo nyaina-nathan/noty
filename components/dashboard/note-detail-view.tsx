@@ -8,9 +8,17 @@ import type { Note, NoteDetail } from "@/types/note.types";
 import type { Project } from "@/types/project.types";
 import type { Tag } from "@/types/tag.types";
 import { describeFailure, useAllItems } from "./hooks";
-import { ChevronLeftIcon, FolderIcon, PencilIcon, TagIcon } from "./icons";
+import {
+  ChevronLeftIcon,
+  FolderIcon,
+  PencilIcon,
+  SparklesIcon,
+  TagIcon,
+} from "./icons";
 import { NoteEditor } from "./note-editor";
 import { NoteFormModal } from "./note-form-modal";
+import { NoteQuizzesSection } from "./note-quizzes-section";
+import { QuizCreateDialog } from "./quiz-create-dialog";
 import { ErrorBanner, formatDate } from "./ui";
 
 type ViewState = {
@@ -24,6 +32,8 @@ export function NoteDetailView({ noteId }: { noteId: string }) {
   const [version, setVersion] = useState(0);
   const [view, setView] = useState<ViewState | null>(null);
   const [editorOpen, setEditorOpen] = useState(false);
+  const [quizCreateOpen, setQuizCreateOpen] = useState(false);
+  const [quizzesRefreshKey, setQuizzesRefreshKey] = useState(0);
 
   const { items: projects } = useAllItems<Project>("/api/projects");
   const { items: tags } = useAllItems<Tag>("/api/tags");
@@ -122,14 +132,24 @@ export function NoteDetailView({ noteId }: { noteId: string }) {
           All notes
         </Link>
 
-        <button
-          type="button"
-          onClick={() => setEditorOpen(true)}
-          className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors hover:bg-mist"
-        >
-          <PencilIcon className="h-4 w-4" />
-          Edit details
-        </button>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setQuizCreateOpen(true)}
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors hover:bg-mist"
+          >
+            <SparklesIcon className="h-4 w-4 text-primary-strong" />
+            Create quiz
+          </button>
+          <button
+            type="button"
+            onClick={() => setEditorOpen(true)}
+            className="inline-flex min-h-9 items-center gap-2 rounded-lg border border-line bg-surface px-3 text-sm font-medium text-ink transition-colors hover:bg-mist"
+          >
+            <PencilIcon className="h-4 w-4" />
+            Edit details
+          </button>
+        </div>
       </div>
 
       <article className="rounded-2xl border border-line bg-surface px-6 py-8 shadow-sm sm:px-12 sm:py-12">
@@ -175,6 +195,23 @@ export function NoteDetailView({ noteId }: { noteId: string }) {
           />
         </div>
       </article>
+
+      <NoteQuizzesSection
+        noteId={note.id}
+        refreshKey={quizzesRefreshKey}
+      />
+
+      {quizCreateOpen ? (
+        <QuizCreateDialog
+          noteId={note.id}
+          onClose={() => setQuizCreateOpen(false)}
+          onCreated={(quiz) => {
+            setQuizCreateOpen(false);
+            setQuizzesRefreshKey((current) => current + 1);
+            router.push(`/dashboard/notes/${note.id}/quizzes/${quiz.id}`);
+          }}
+        />
+      ) : null}
 
       {editorOpen ? (
         <NoteFormModal

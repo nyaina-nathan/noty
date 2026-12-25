@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { toProviderSchema } from "./provider-schema";
 import type {
   NoteAiMode,
   NoteDocument,
@@ -82,52 +83,6 @@ export const generatedNoteSchema = z
 
 type GeneratedSpan = z.infer<typeof inlineSpanSchema>;
 type GeneratedBlock = z.infer<typeof blockSchema>;
-
-const SCHEMA_VALIDATION_KEYWORDS = new Set([
-  "minLength",
-  "maxLength",
-  "minItems",
-  "maxItems",
-  "minProperties",
-  "maxProperties",
-  "pattern",
-  "minimum",
-  "maximum",
-  "exclusiveMinimum",
-  "exclusiveMaximum",
-]);
-
-/**
- * Keeps the provider-facing schema to the shape-only keywords that structured
- * output implementations commonly support. Length and size bounds are still
- * enforced by `generatedNoteSchema` after the response arrives.
- */
-function toProviderSchema(value: unknown): unknown {
-  if (Array.isArray(value)) {
-    return value.map(toProviderSchema);
-  }
-
-  if (!value || typeof value !== "object") {
-    return value;
-  }
-
-  const result: Record<string, unknown> = {};
-
-  for (const [key, child] of Object.entries(value)) {
-    if (SCHEMA_VALIDATION_KEYWORDS.has(key)) {
-      continue;
-    }
-
-    if (key === "const") {
-      result.enum = [child];
-      continue;
-    }
-
-    result[key === "oneOf" ? "anyOf" : key] = toProviderSchema(child);
-  }
-
-  return result;
-}
 
 export const GENERATED_NOTE_JSON_SCHEMA = (() => {
   const schema = z.toJSONSchema(generatedNoteSchema) as Record<string, unknown>;

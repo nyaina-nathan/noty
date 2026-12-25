@@ -16,6 +16,7 @@ Noty helps you keep notes organized. Write rich-text notes, group them into proj
 - **Rich-text notes** built on the Tiptap editor, with formatting, sections, and a plain-text search index.
 - **Projects** that collect related notes and can link to a tag.
 - **Tags** that you create and attach to projects.
+- **Quizzes** generated from a single note with open-ended questions, model answers, and a self-assessment flow.
 - **Accounts** with cookie-based sessions, refresh tokens, and password changes.
 
 ## Tech Stack

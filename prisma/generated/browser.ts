@@ -47,3 +47,8 @@ export type users = Prisma.usersModel
  * 
  */
 export type refresh_tokens = Prisma.refresh_tokensModel
+/**
+ * Model quizzes
+ * 
+ */
+export type quizzes = Prisma.quizzesModel

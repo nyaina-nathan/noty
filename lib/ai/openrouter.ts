@@ -5,7 +5,14 @@ import {
   buildNoteRegenerationMessages,
   generatedNoteToDocument,
 } from "./note-regeneration";
+import {
+  GENERATED_QUIZ_JSON_SCHEMA,
+  QuizOutputError,
+  buildQuizGenerationMessages,
+  generatedQuizToQuestions,
+} from "./quiz-generation";
 import type { NoteAiMode, NoteDocument } from "@/types/note.types";
+import type { QuizDifficulty, QuizQuestion } from "@/types/quiz.types";
 
 export const NOTE_AI_TIMEOUT_MS = 45_000;
 const MAX_COMPLETION_TOKENS = 8_000;
@@ -26,12 +33,27 @@ export class NoteGenerationError extends Error {
   }
 }
 
-function readConfig(): { apiKey: string; model: string } {
+export type QuizGenerationFailure = NoteGenerationFailure;
+
+export class QuizGenerationError extends Error {
+  readonly reason: QuizGenerationFailure;
+
+  constructor(reason: QuizGenerationFailure, options?: { cause?: unknown }) {
+    super(`Quiz generation failed: ${reason}`, options);
+    this.name = "QuizGenerationError";
+    this.reason = reason;
+  }
+}
+
+function readConfig(errorFactory: (reason: "not_configured") => Error): {
+  apiKey: string;
+  model: string;
+} {
   const apiKey = process.env.OPENROUTER_API_KEY?.trim();
   const model = process.env.OPENROUTER_MODEL?.trim();
 
   if (!apiKey || !model) {
-    throw new NoteGenerationError("not_configured");
+    throw errorFactory("not_configured");
   }
 
   return { apiKey, model };
@@ -70,7 +92,9 @@ export async function generateStructuredNote(input: {
   source: string;
   mode: NoteAiMode;
 }): Promise<NoteDocument> {
-  const { apiKey, model } = readConfig();
+  const { apiKey, model } = readConfig(
+    (reason) => new NoteGenerationError(reason),
+  );
   const client = new OpenRouter({ apiKey });
   let result;
 
@@ -135,5 +159,86 @@ export async function generateStructuredNote(input: {
     }
 
     throw new NoteGenerationError("unreadable_response", { cause: error });
+  }
+}
+
+/**
+ * Sends one note to the configured OpenRouter model and returns validated
+ * open-ended questions with model answers. The model first extracts core
+ * ideas and then derives the questions in a single structured call.
+ */
+export async function generateQuiz(input: {
+  title: string;
+  source: string;
+  questionCount: number;
+  difficulty: QuizDifficulty;
+}): Promise<{ coreIdeas: string[]; questions: QuizQuestion[] }> {
+  const { apiKey, model } = readConfig(
+    (reason) => new QuizGenerationError(reason),
+  );
+  const client = new OpenRouter({ apiKey });
+  let result;
+
+  try {
+    result = await client.chat.send(
+      {
+        chatRequest: {
+          model,
+          messages: buildQuizGenerationMessages(input),
+          temperature: 0.3,
+          maxCompletionTokens: MAX_COMPLETION_TOKENS,
+          responseFormat: {
+            type: "json_schema",
+            jsonSchema: {
+              name: "quiz_generation",
+              description:
+                "Core ideas and open-ended questions with answers derived only from the supplied note.",
+              schema: GENERATED_QUIZ_JSON_SCHEMA,
+              strict: true,
+            },
+          },
+          provider: {
+            dataCollection: "deny",
+          },
+          stream: false,
+        },
+      },
+      {
+        timeoutMs: NOTE_AI_TIMEOUT_MS,
+        retries: { strategy: "none" },
+      },
+    );
+  } catch (error) {
+    throw new QuizGenerationError("provider_error", { cause: error });
+  }
+
+  const choice = result.choices[0];
+
+  if (!choice) {
+    throw new QuizGenerationError("empty_response");
+  }
+
+  const content = readMessageContent(choice.message.content);
+
+  if (choice.message.refusal || content.trim().length === 0) {
+    throw new QuizGenerationError("empty_response");
+  }
+
+  let parsed: unknown;
+
+  try {
+    parsed = JSON.parse(content);
+  } catch (error) {
+    throw new QuizGenerationError("unreadable_response", { cause: error });
+  }
+
+  try {
+    return generatedQuizToQuestions(parsed, input.questionCount);
+  } catch (error) {
+    if (error instanceof QuizOutputError) {
+      throw error;
+    }
+
+    throw new QuizGenerationError("unreadable_response", { cause: error });
   }
 }

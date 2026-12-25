@@ -213,6 +213,7 @@ export type notesWhereInput = {
   note_section?: Prisma.Note_sectionListRelationFilter
   projects?: Prisma.XOR<Prisma.ProjectsNullableScalarRelationFilter, Prisma.projectsWhereInput> | null
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
+  quizzes?: Prisma.QuizzesListRelationFilter
 }
 
 export type notesOrderByWithRelationInput = {
@@ -228,6 +229,7 @@ export type notesOrderByWithRelationInput = {
   note_section?: Prisma.note_sectionOrderByRelationAggregateInput
   projects?: Prisma.projectsOrderByWithRelationInput
   users?: Prisma.usersOrderByWithRelationInput
+  quizzes?: Prisma.quizzesOrderByRelationAggregateInput
 }
 
 export type notesWhereUniqueInput = Prisma.AtLeast<{
@@ -246,6 +248,7 @@ export type notesWhereUniqueInput = Prisma.AtLeast<{
   note_section?: Prisma.Note_sectionListRelationFilter
   projects?: Prisma.XOR<Prisma.ProjectsNullableScalarRelationFilter, Prisma.projectsWhereInput> | null
   users?: Prisma.XOR<Prisma.UsersScalarRelationFilter, Prisma.usersWhereInput>
+  quizzes?: Prisma.QuizzesListRelationFilter
 }, "id">
 
 export type notesOrderByWithAggregationInput = {
@@ -289,6 +292,7 @@ export type notesCreateInput = {
   note_section?: Prisma.note_sectionCreateNestedManyWithoutNotesInput
   projects?: Prisma.projectsCreateNestedOneWithoutNotesInput
   users: Prisma.usersCreateNestedOneWithoutNotesInput
+  quizzes?: Prisma.quizzesCreateNestedManyWithoutNotesInput
 }
 
 export type notesUncheckedCreateInput = {
@@ -302,6 +306,7 @@ export type notesUncheckedCreateInput = {
   content_json: Prisma.JsonNullValueInput | runtime.InputJsonValue
   content_text?: string | null
   note_section?: Prisma.note_sectionUncheckedCreateNestedManyWithoutNotesInput
+  quizzes?: Prisma.quizzesUncheckedCreateNestedManyWithoutNotesInput
 }
 
 export type notesUpdateInput = {
@@ -315,6 +320,7 @@ export type notesUpdateInput = {
   note_section?: Prisma.note_sectionUpdateManyWithoutNotesNestedInput
   projects?: Prisma.projectsUpdateOneWithoutNotesNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutNotesNestedInput
+  quizzes?: Prisma.quizzesUpdateManyWithoutNotesNestedInput
 }
 
 export type notesUncheckedUpdateInput = {
@@ -328,6 +334,7 @@ export type notesUncheckedUpdateInput = {
   content_json?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   content_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note_section?: Prisma.note_sectionUncheckedUpdateManyWithoutNotesNestedInput
+  quizzes?: Prisma.quizzesUncheckedUpdateManyWithoutNotesNestedInput
 }
 
 export type notesCreateManyInput = {
@@ -511,6 +518,20 @@ export type notesUncheckedUpdateManyWithoutUsersNestedInput = {
   deleteMany?: Prisma.notesScalarWhereInput | Prisma.notesScalarWhereInput[]
 }
 
+export type notesCreateNestedOneWithoutQuizzesInput = {
+  create?: Prisma.XOR<Prisma.notesCreateWithoutQuizzesInput, Prisma.notesUncheckedCreateWithoutQuizzesInput>
+  connectOrCreate?: Prisma.notesCreateOrConnectWithoutQuizzesInput
+  connect?: Prisma.notesWhereUniqueInput
+}
+
+export type notesUpdateOneRequiredWithoutQuizzesNestedInput = {
+  create?: Prisma.XOR<Prisma.notesCreateWithoutQuizzesInput, Prisma.notesUncheckedCreateWithoutQuizzesInput>
+  connectOrCreate?: Prisma.notesCreateOrConnectWithoutQuizzesInput
+  upsert?: Prisma.notesUpsertWithoutQuizzesInput
+  connect?: Prisma.notesWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.notesUpdateToOneWithWhereWithoutQuizzesInput, Prisma.notesUpdateWithoutQuizzesInput>, Prisma.notesUncheckedUpdateWithoutQuizzesInput>
+}
+
 export type notesCreateWithoutNote_sectionInput = {
   id?: string
   title: string
@@ -521,6 +542,7 @@ export type notesCreateWithoutNote_sectionInput = {
   content_text?: string | null
   projects?: Prisma.projectsCreateNestedOneWithoutNotesInput
   users: Prisma.usersCreateNestedOneWithoutNotesInput
+  quizzes?: Prisma.quizzesCreateNestedManyWithoutNotesInput
 }
 
 export type notesUncheckedCreateWithoutNote_sectionInput = {
@@ -533,6 +555,7 @@ export type notesUncheckedCreateWithoutNote_sectionInput = {
   updated_at?: Date | string | null
   content_json: Prisma.JsonNullValueInput | runtime.InputJsonValue
   content_text?: string | null
+  quizzes?: Prisma.quizzesUncheckedCreateNestedManyWithoutNotesInput
 }
 
 export type notesCreateOrConnectWithoutNote_sectionInput = {
@@ -561,6 +584,7 @@ export type notesUpdateWithoutNote_sectionInput = {
   content_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   projects?: Prisma.projectsUpdateOneWithoutNotesNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutNotesNestedInput
+  quizzes?: Prisma.quizzesUpdateManyWithoutNotesNestedInput
 }
 
 export type notesUncheckedUpdateWithoutNote_sectionInput = {
@@ -573,6 +597,7 @@ export type notesUncheckedUpdateWithoutNote_sectionInput = {
   updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   content_json?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   content_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  quizzes?: Prisma.quizzesUncheckedUpdateManyWithoutNotesNestedInput
 }
 
 export type notesCreateWithoutProjectsInput = {
@@ -585,6 +610,7 @@ export type notesCreateWithoutProjectsInput = {
   content_text?: string | null
   note_section?: Prisma.note_sectionCreateNestedManyWithoutNotesInput
   users: Prisma.usersCreateNestedOneWithoutNotesInput
+  quizzes?: Prisma.quizzesCreateNestedManyWithoutNotesInput
 }
 
 export type notesUncheckedCreateWithoutProjectsInput = {
@@ -597,6 +623,7 @@ export type notesUncheckedCreateWithoutProjectsInput = {
   content_json: Prisma.JsonNullValueInput | runtime.InputJsonValue
   content_text?: string | null
   note_section?: Prisma.note_sectionUncheckedCreateNestedManyWithoutNotesInput
+  quizzes?: Prisma.quizzesUncheckedCreateNestedManyWithoutNotesInput
 }
 
 export type notesCreateOrConnectWithoutProjectsInput = {
@@ -650,6 +677,7 @@ export type notesCreateWithoutUsersInput = {
   content_text?: string | null
   note_section?: Prisma.note_sectionCreateNestedManyWithoutNotesInput
   projects?: Prisma.projectsCreateNestedOneWithoutNotesInput
+  quizzes?: Prisma.quizzesCreateNestedManyWithoutNotesInput
 }
 
 export type notesUncheckedCreateWithoutUsersInput = {
@@ -662,6 +690,7 @@ export type notesUncheckedCreateWithoutUsersInput = {
   content_json: Prisma.JsonNullValueInput | runtime.InputJsonValue
   content_text?: string | null
   note_section?: Prisma.note_sectionUncheckedCreateNestedManyWithoutNotesInput
+  quizzes?: Prisma.quizzesUncheckedCreateNestedManyWithoutNotesInput
 }
 
 export type notesCreateOrConnectWithoutUsersInput = {
@@ -690,6 +719,74 @@ export type notesUpdateManyWithWhereWithoutUsersInput = {
   data: Prisma.XOR<Prisma.notesUpdateManyMutationInput, Prisma.notesUncheckedUpdateManyWithoutUsersInput>
 }
 
+export type notesCreateWithoutQuizzesInput = {
+  id?: string
+  title: string
+  description?: string | null
+  created_at?: Date | string | null
+  updated_at?: Date | string | null
+  content_json: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  content_text?: string | null
+  note_section?: Prisma.note_sectionCreateNestedManyWithoutNotesInput
+  projects?: Prisma.projectsCreateNestedOneWithoutNotesInput
+  users: Prisma.usersCreateNestedOneWithoutNotesInput
+}
+
+export type notesUncheckedCreateWithoutQuizzesInput = {
+  id?: string
+  project_id?: string | null
+  user_id: string
+  title: string
+  description?: string | null
+  created_at?: Date | string | null
+  updated_at?: Date | string | null
+  content_json: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  content_text?: string | null
+  note_section?: Prisma.note_sectionUncheckedCreateNestedManyWithoutNotesInput
+}
+
+export type notesCreateOrConnectWithoutQuizzesInput = {
+  where: Prisma.notesWhereUniqueInput
+  create: Prisma.XOR<Prisma.notesCreateWithoutQuizzesInput, Prisma.notesUncheckedCreateWithoutQuizzesInput>
+}
+
+export type notesUpsertWithoutQuizzesInput = {
+  update: Prisma.XOR<Prisma.notesUpdateWithoutQuizzesInput, Prisma.notesUncheckedUpdateWithoutQuizzesInput>
+  create: Prisma.XOR<Prisma.notesCreateWithoutQuizzesInput, Prisma.notesUncheckedCreateWithoutQuizzesInput>
+  where?: Prisma.notesWhereInput
+}
+
+export type notesUpdateToOneWithWhereWithoutQuizzesInput = {
+  where?: Prisma.notesWhereInput
+  data: Prisma.XOR<Prisma.notesUpdateWithoutQuizzesInput, Prisma.notesUncheckedUpdateWithoutQuizzesInput>
+}
+
+export type notesUpdateWithoutQuizzesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  content_json?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  content_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note_section?: Prisma.note_sectionUpdateManyWithoutNotesNestedInput
+  projects?: Prisma.projectsUpdateOneWithoutNotesNestedInput
+  users?: Prisma.usersUpdateOneRequiredWithoutNotesNestedInput
+}
+
+export type notesUncheckedUpdateWithoutQuizzesInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  project_id?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  user_id?: Prisma.StringFieldUpdateOperationsInput | string
+  title?: Prisma.StringFieldUpdateOperationsInput | string
+  description?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  created_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  updated_at?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  content_json?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  content_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  note_section?: Prisma.note_sectionUncheckedUpdateManyWithoutNotesNestedInput
+}
+
 export type notesCreateManyProjectsInput = {
   id?: string
   user_id: string
@@ -711,6 +808,7 @@ export type notesUpdateWithoutProjectsInput = {
   content_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note_section?: Prisma.note_sectionUpdateManyWithoutNotesNestedInput
   users?: Prisma.usersUpdateOneRequiredWithoutNotesNestedInput
+  quizzes?: Prisma.quizzesUpdateManyWithoutNotesNestedInput
 }
 
 export type notesUncheckedUpdateWithoutProjectsInput = {
@@ -723,6 +821,7 @@ export type notesUncheckedUpdateWithoutProjectsInput = {
   content_json?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   content_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note_section?: Prisma.note_sectionUncheckedUpdateManyWithoutNotesNestedInput
+  quizzes?: Prisma.quizzesUncheckedUpdateManyWithoutNotesNestedInput
 }
 
 export type notesUncheckedUpdateManyWithoutProjectsInput = {
@@ -757,6 +856,7 @@ export type notesUpdateWithoutUsersInput = {
   content_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note_section?: Prisma.note_sectionUpdateManyWithoutNotesNestedInput
   projects?: Prisma.projectsUpdateOneWithoutNotesNestedInput
+  quizzes?: Prisma.quizzesUpdateManyWithoutNotesNestedInput
 }
 
 export type notesUncheckedUpdateWithoutUsersInput = {
@@ -769,6 +869,7 @@ export type notesUncheckedUpdateWithoutUsersInput = {
   content_json?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   content_text?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   note_section?: Prisma.note_sectionUncheckedUpdateManyWithoutNotesNestedInput
+  quizzes?: Prisma.quizzesUncheckedUpdateManyWithoutNotesNestedInput
 }
 
 export type notesUncheckedUpdateManyWithoutUsersInput = {
@@ -789,10 +890,12 @@ export type notesUncheckedUpdateManyWithoutUsersInput = {
 
 export type NotesCountOutputType = {
   note_section: number
+  quizzes: number
 }
 
 export type NotesCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   note_section?: boolean | NotesCountOutputTypeCountNote_sectionArgs
+  quizzes?: boolean | NotesCountOutputTypeCountQuizzesArgs
 }
 
 /**
@@ -812,6 +915,13 @@ export type NotesCountOutputTypeCountNote_sectionArgs<ExtArgs extends runtime.Ty
   where?: Prisma.note_sectionWhereInput
 }
 
+/**
+ * NotesCountOutputType without action
+ */
+export type NotesCountOutputTypeCountQuizzesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.quizzesWhereInput
+}
+
 
 export type notesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -826,6 +936,7 @@ export type notesSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   note_section?: boolean | Prisma.notes$note_sectionArgs<ExtArgs>
   projects?: boolean | Prisma.notes$projectsArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  quizzes?: boolean | Prisma.notes$quizzesArgs<ExtArgs>
   _count?: boolean | Prisma.NotesCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["notes"]>
 
@@ -874,6 +985,7 @@ export type notesInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   note_section?: boolean | Prisma.notes$note_sectionArgs<ExtArgs>
   projects?: boolean | Prisma.notes$projectsArgs<ExtArgs>
   users?: boolean | Prisma.usersDefaultArgs<ExtArgs>
+  quizzes?: boolean | Prisma.notes$quizzesArgs<ExtArgs>
   _count?: boolean | Prisma.NotesCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type notesIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -891,6 +1003,7 @@ export type $notesPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs 
     note_section: Prisma.$note_sectionPayload<ExtArgs>[]
     projects: Prisma.$projectsPayload<ExtArgs> | null
     users: Prisma.$usersPayload<ExtArgs>
+    quizzes: Prisma.$quizzesPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1299,6 +1412,7 @@ export interface Prisma__notesClient<T, Null = never, ExtArgs extends runtime.Ty
   note_section<T extends Prisma.notes$note_sectionArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.notes$note_sectionArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$note_sectionPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   projects<T extends Prisma.notes$projectsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.notes$projectsArgs<ExtArgs>>): Prisma.Prisma__projectsClient<runtime.Types.Result.GetResult<Prisma.$projectsPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   users<T extends Prisma.usersDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.usersDefaultArgs<ExtArgs>>): Prisma.Prisma__usersClient<runtime.Types.Result.GetResult<Prisma.$usersPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  quizzes<T extends Prisma.notes$quizzesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.notes$quizzesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$quizzesPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1778,6 +1892,30 @@ export type notes$projectsArgs<ExtArgs extends runtime.Types.Extensions.Internal
    */
   include?: Prisma.projectsInclude<ExtArgs> | null
   where?: Prisma.projectsWhereInput
+}
+
+/**
+ * notes.quizzes
+ */
+export type notes$quizzesArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the quizzes
+   */
+  select?: Prisma.quizzesSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the quizzes
+   */
+  omit?: Prisma.quizzesOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.quizzesInclude<ExtArgs> | null
+  where?: Prisma.quizzesWhereInput
+  orderBy?: Prisma.quizzesOrderByWithRelationInput | Prisma.quizzesOrderByWithRelationInput[]
+  cursor?: Prisma.quizzesWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.QuizzesScalarFieldEnum | Prisma.QuizzesScalarFieldEnum[]
 }
 
 /**

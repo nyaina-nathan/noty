@@ -402,7 +402,8 @@ export const ModelName = {
   projects: 'projects',
   tags: 'tags',
   users: 'users',
-  refresh_tokens: 'refresh_tokens'
+  refresh_tokens: 'refresh_tokens',
+  quizzes: 'quizzes'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "note_section" | "notes" | "projects" | "tags" | "users" | "refresh_tokens"
+    modelProps: "note_section" | "notes" | "projects" | "tags" | "users" | "refresh_tokens" | "quizzes"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -866,6 +867,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    quizzes: {
+      payload: Prisma.$quizzesPayload<ExtArgs>
+      fields: Prisma.quizzesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.quizzesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.quizzesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload>
+        }
+        findFirst: {
+          args: Prisma.quizzesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.quizzesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload>
+        }
+        findMany: {
+          args: Prisma.quizzesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload>[]
+        }
+        create: {
+          args: Prisma.quizzesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload>
+        }
+        createMany: {
+          args: Prisma.quizzesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.quizzesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload>[]
+        }
+        delete: {
+          args: Prisma.quizzesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload>
+        }
+        update: {
+          args: Prisma.quizzesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload>
+        }
+        deleteMany: {
+          args: Prisma.quizzesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.quizzesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.quizzesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload>[]
+        }
+        upsert: {
+          args: Prisma.quizzesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$quizzesPayload>
+        }
+        aggregate: {
+          args: Prisma.QuizzesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateQuizzes>
+        }
+        groupBy: {
+          args: Prisma.quizzesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuizzesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.quizzesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.QuizzesCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -976,6 +1051,18 @@ export const Refresh_tokensScalarFieldEnum = {
 } as const
 
 export type Refresh_tokensScalarFieldEnum = (typeof Refresh_tokensScalarFieldEnum)[keyof typeof Refresh_tokensScalarFieldEnum]
+
+
+export const QuizzesScalarFieldEnum = {
+  id: 'id',
+  note_id: 'note_id',
+  question_count: 'question_count',
+  difficulty: 'difficulty',
+  questions: 'questions',
+  created_at: 'created_at'
+} as const
+
+export type QuizzesScalarFieldEnum = (typeof QuizzesScalarFieldEnum)[keyof typeof QuizzesScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1250,6 +1337,7 @@ export type GlobalOmitConfig = {
   tags?: Prisma.tagsOmit
   users?: Prisma.usersOmit
   refresh_tokens?: Prisma.refresh_tokensOmit
+  quizzes?: Prisma.quizzesOmit
 }
 
 /* Types for Logging */
