@@ -236,6 +236,15 @@ export function EraserIcon(props: IconProps) {
   );
 }
 
+export function CardsIcon(props: IconProps) {
+  return (
+    <svg {...iconProps(props)}>
+      <rect x="4" y="6" width="11" height="15" rx="2" />
+      <path d="M8 3h9a2 2 0 0 1 2 2v11" />
+    </svg>
+  );
+}
+
 export function SparklesIcon(props: IconProps) {
   return (
     <svg

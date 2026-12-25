@@ -1,6 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  forwardRef,
+  useCallback,
+  useEffect,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
 import { useRouter } from "next/navigation";
 import { EditorContent, useEditor } from "@tiptap/react";
 import Placeholder from "@tiptap/extension-placeholder";
@@ -37,7 +44,13 @@ type NoteEditorProps = {
   onSaved: (note: NoteDetail) => void;
 };
 
-export function NoteEditor({ note, onSaved }: NoteEditorProps) {
+export type NoteEditorHandle = {
+  /** Flushes pending edits and resolves once they have been saved. */
+  saveNow: () => Promise<boolean>;
+};
+
+export const NoteEditor = forwardRef<NoteEditorHandle, NoteEditorProps>(
+  function NoteEditor({ note, onSaved }, ref) {
   const router = useRouter();
   const [status, setStatus] = useState<SaveStatus>("idle");
   const [saveError, setSaveError] = useState<string | null>(null);
@@ -181,6 +194,14 @@ export function NoteEditor({ note, onSaved }: NoteEditorProps) {
       return succeeded;
     },
     [note.id, router, updateDirty],
+  );
+
+  useImperativeHandle(
+    ref,
+    () => ({
+      saveNow: () => saveNow(),
+    }),
+    [saveNow],
   );
 
   useEffect(() => {
@@ -410,4 +431,5 @@ export function NoteEditor({ note, onSaved }: NoteEditorProps) {
       ) : null}
     </div>
   );
-}
+  },
+);
