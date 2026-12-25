@@ -33,6 +33,7 @@ model notes {
   projects     projects?      @relation(fields: [project_id], references: [id], onUpdate: NoAction)
   users        users          @relation(fields: [user_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
   quizzes      quizzes[]
+  flashcards   flashcards[]
 }
 
 model projects {
@@ -91,4 +92,16 @@ model quizzes {
   notes          notes    @relation(fields: [note_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
 
   @@index([note_id], map: "idx_quizzes_note_id")
+}
+
+model flashcards {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  note_id    String   @db.Uuid
+  front      String
+  back       String
+  created_at DateTime @default(now()) @db.Timestamptz(6)
+  updated_at DateTime @default(now()) @db.Timestamptz(6)
+  notes      notes    @relation(fields: [note_id], references: [id], onDelete: Cascade, onUpdate: NoAction)
+
+  @@index([note_id], map: "idx_flashcards_note_id")
 }

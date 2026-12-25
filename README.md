@@ -17,6 +17,7 @@ Noty helps you keep notes organized. Write rich-text notes, group them into proj
 - **Projects** that collect related notes and can link to a tag.
 - **Tags** that you create and attach to projects.
 - **Quizzes** generated from a single note with open-ended questions, model answers, and a self-assessment flow.
+- **Flashcards** with plain-text fronts and backs attached to notes, created manually, generated from a note, or generated one per requested topic from a prompt.
 - **Accounts** with cookie-based sessions, refresh tokens, and password changes.
 
 ## Tech Stack
@@ -98,6 +99,23 @@ model that supports strict structured output. The feature sends saved note text
 to OpenRouter with data collection set to `deny`; requests are not retried
 automatically. Accounts should still set a spending limit in OpenRouter because
 Noty does not impose a per-user generation quota.
+
+## AI flashcard generation
+
+Flashcards can be generated in two ways:
+
+- **From a note** — sends the note title and full text, creates up to 20 cards
+  grounded only in that note, and saves them under it. Empty or oversized notes
+  are rejected before calling OpenRouter.
+- **From a prompt** — sends only the prompt, splits it into distinct requested
+  topics, and creates exactly one card per topic. The cards are saved under the
+  note in the URL, which acts only as their container; its content is not sent.
+
+Both modes use the same OpenRouter configuration, strict structured output,
+`deny` data collection, a 45-second timeout, and no automatic retries. Output is
+validated before anything is saved, so provider failures or malformed output
+leave the note's flashcards unchanged. Generated cards are saved immediately
+and can be edited or deleted through the flashcard API.
 
 ## Scripts
 

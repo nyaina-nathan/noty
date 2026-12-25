@@ -403,7 +403,8 @@ export const ModelName = {
   tags: 'tags',
   users: 'users',
   refresh_tokens: 'refresh_tokens',
-  quizzes: 'quizzes'
+  quizzes: 'quizzes',
+  flashcards: 'flashcards'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -419,7 +420,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "note_section" | "notes" | "projects" | "tags" | "users" | "refresh_tokens" | "quizzes"
+    modelProps: "note_section" | "notes" | "projects" | "tags" | "users" | "refresh_tokens" | "quizzes" | "flashcards"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -941,6 +942,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    flashcards: {
+      payload: Prisma.$flashcardsPayload<ExtArgs>
+      fields: Prisma.flashcardsFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.flashcardsFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.flashcardsFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload>
+        }
+        findFirst: {
+          args: Prisma.flashcardsFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.flashcardsFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload>
+        }
+        findMany: {
+          args: Prisma.flashcardsFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload>[]
+        }
+        create: {
+          args: Prisma.flashcardsCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload>
+        }
+        createMany: {
+          args: Prisma.flashcardsCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.flashcardsCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload>[]
+        }
+        delete: {
+          args: Prisma.flashcardsDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload>
+        }
+        update: {
+          args: Prisma.flashcardsUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload>
+        }
+        deleteMany: {
+          args: Prisma.flashcardsDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.flashcardsUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.flashcardsUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload>[]
+        }
+        upsert: {
+          args: Prisma.flashcardsUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$flashcardsPayload>
+        }
+        aggregate: {
+          args: Prisma.FlashcardsAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFlashcards>
+        }
+        groupBy: {
+          args: Prisma.flashcardsGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FlashcardsGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.flashcardsCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FlashcardsCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1063,6 +1138,18 @@ export const QuizzesScalarFieldEnum = {
 } as const
 
 export type QuizzesScalarFieldEnum = (typeof QuizzesScalarFieldEnum)[keyof typeof QuizzesScalarFieldEnum]
+
+
+export const FlashcardsScalarFieldEnum = {
+  id: 'id',
+  note_id: 'note_id',
+  front: 'front',
+  back: 'back',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type FlashcardsScalarFieldEnum = (typeof FlashcardsScalarFieldEnum)[keyof typeof FlashcardsScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1338,6 +1425,7 @@ export type GlobalOmitConfig = {
   users?: Prisma.usersOmit
   refresh_tokens?: Prisma.refresh_tokensOmit
   quizzes?: Prisma.quizzesOmit
+  flashcards?: Prisma.flashcardsOmit
 }
 
 /* Types for Logging */

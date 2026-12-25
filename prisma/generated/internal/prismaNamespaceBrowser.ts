@@ -57,7 +57,8 @@ export const ModelName = {
   tags: 'tags',
   users: 'users',
   refresh_tokens: 'refresh_tokens',
-  quizzes: 'quizzes'
+  quizzes: 'quizzes',
+  flashcards: 'flashcards'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -159,6 +160,18 @@ export const QuizzesScalarFieldEnum = {
 } as const
 
 export type QuizzesScalarFieldEnum = (typeof QuizzesScalarFieldEnum)[keyof typeof QuizzesScalarFieldEnum]
+
+
+export const FlashcardsScalarFieldEnum = {
+  id: 'id',
+  note_id: 'note_id',
+  front: 'front',
+  back: 'back',
+  created_at: 'created_at',
+  updated_at: 'updated_at'
+} as const
+
+export type FlashcardsScalarFieldEnum = (typeof FlashcardsScalarFieldEnum)[keyof typeof FlashcardsScalarFieldEnum]
 
 
 export const SortOrder = {
